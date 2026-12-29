@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las doce uvas</title>
+<meta name="claude:search" content="Cuenta atrás de Nochevieja con la hora sincronizada al segundo: una bola luminosa baja por un mástil y doce uvas verdes se van comiendo al ritmo de las campanadas. En español e inglés. Se elige zona horaria y ritmo, se puede ensayar y activar el sonido. Fondo nocturno color vino con ciudad. New Year's Eve ball drop countdown, twelve grapes clock.">
+<meta property="og:title" content="Las doce uvas">
+<meta property="og:description" content="Cuenta atrás de Nochevieja con la hora exacta: cuartos, doce uvas y bola.">
+<meta name="description" content="Cuenta atrás de Nochevieja con la hora exacta: cuartos, doce uvas y bola.">
+<meta name="theme-color" content="#2b0a20">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#2b0a20;--deep:#1a0513;--mid:#5a1a3c;--ink:#fff4ea;--soft:#e0bccb;--uva:#c3e06b;--num:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+button,select{font:600 16px "Sofia Sans",system-ui,sans-serif;color:var(--ink);background:var(--mid);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--uva);color:var(--deep)}
+:focus-visible{outline:3px solid var(--uva);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:calc(100% - 64px);min-height:520px;overflow:hidden;background:linear-gradient(#2b0a20,#6b1f42);display:grid;grid-template-columns:30% minmax(0,1fr)}
+#city{position:absolute;inset:auto 0 0 0;width:100%;height:24%}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#mast{position:relative;z-index:1}
+#mast i{position:absolute;left:calc(50% - 3px);top:4%;bottom:0;width:6px;background:linear-gradient(90deg,#fff4ea,#a98494)}
+#ball{position:absolute;left:50%;top:4%;width:min(24vw,19vh,170px);aspect-ratio:1;margin-left:calc(min(24vw,19vh,170px)/-2);will-change:transform}
+#ball svg{display:block;width:100%}
+#info{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,22px);padding:16px 5vw 16px 8px}
+h1{font:700 clamp(20px,3.4vh,34px)/1.1 "Sofia Sans",sans-serif;margin:0}
+#big{font:900 clamp(50px,min(16vw,26vh),240px)/.86 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#big.sec{font-size:clamp(130px,min(42vw,38vh),420px)}
+#big.txt{font-size:clamp(56px,min(16vw,24vh),220px);white-space:normal}
+#clock{font:700 clamp(26px,4.6vh,48px)/1 var(--num);font-variant-numeric:tabular-nums;color:var(--soft)}
+#pick{display:flex;flex-wrap:wrap;gap:8px}
+#here{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+#lang{position:absolute;top:12px;right:max(12px,2vw);z-index:4}
+#here:empty{display:none}
+#uvas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,12px);max-width:min(620px,74vh)}
+#uvas svg{display:block;width:100%;overflow:visible;transition:opacity .25s,transform .25s}
+#uvas .eat{opacity:.16;transform:scale(.7)}
+#uvas .now{transform:scale(1.22)}
+#uvas text{font:900 30px var(--num);fill:#26380a;text-anchor:middle}
+</style>
+<main id="stage">
+  <svg id="city" viewBox="0 0 1200 240" preserveAspectRatio="xMinYMax slice" aria-hidden="true"></svg>
+  <div id="mast"><i></i><div id="ball"><svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffd9c2"/><stop offset="1" stop-color="#c4577c"/></radialGradient>
+    <radialGradient id="h"><stop offset=".6" stop-color="#ffd9c2" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9c2" stop-opacity="0"/></radialGradient><clipPath id="c"><circle cx="100" cy="100" r="72"/></clipPath></defs>
+    <circle cx="100" cy="100" r="100" fill="url(#h)"/><circle cx="100" cy="100" r="72" fill="url(#g)"/><g id="facets" clip-path="url(#c)"></g></svg></div></div>
+  <button id="lang" lang="en">English</button>
+  <section id="info">
+    <div id="pick"><button id="zmad">Madrid</button><button id="zloc">Hora de aquí</button></div>
+    <h1 id="msg">Faltan para las uvas</h1>
+    <div id="big" role="timer">--:--:--</div>
+    <div id="clock">--:--:--</div>
+    <div id="here"></div>
+    <div id="uvas" aria-label="Doce uvas"></div>
+  </section>
+  <canvas id="fx"></canvas>
+</main>
+<style>
+#bar{height:64px;display:flex;gap:8px;align-items:center;padding:0 max(12px,2vw);background:var(--deep)}
+#bar button{flex:1 1 auto;white-space:nowrap;padding:8px 4px}
+#set{background:var(--deep);padding:24px max(16px,5vw) 40px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#set label,#set b{display:block;font-weight:700;margin-bottom:6px}
+#set select{width:100%}
+#set p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.row{display:flex;gap:8px;align-items:center}.row output{flex:1;text-align:center;font:700 26px var(--num)}
+</style>
+<nav id="bar"><button id="snd">Activar sonido</button><button id="reh">Ensayar</button><button id="full">Ampliar</button></nav>
+<section id="set">
+  <div><b id="t1">Hora exacta</b><div id="sync" role="status">Sincronizando…</div><p id="diff"></p><button id="again" style="margin-top:10px">Sincronizar otra vez</button></div>
+  <div><label id="t2" for="mode">Ritmo de las uvas</label><select id="mode"><option value="a3">Una uva cada 3 segundos, antes de las 00:00</option><option value="12">Una uva por segundo, antes de las 00:00</option><option value="sol">Puerta del Sol: 12 campanadas desde las 00:00</option></select><p id="modeinfo"></p></div>
+  <div><label id="t3" for="zone">Medianoche de</label><select id="zone"><option value="">Hora de este dispositivo</option><option value="Europe/Madrid">España (península y Baleares)</option><option value="Atlantic/Canary">España (Canarias)</option><option value="America/New_York">Nueva York y Florida (este)</option></select><p id="zinfo"></p></div>
+  <div><b id="t4">Compensar el retraso de la pantalla</b><div class="row"><button id="less" aria-label="Menos adelanto">−</button><output id="adj">0,0 s</output><button id="more" aria-label="Más adelanto">+</button></div><p id="t5">Déjalo en 0 en el teléfono o con cable HDMI. Si envías la pantalla a la tele sin cable y la ves atrasada, súbelo hasta que coincida con el teléfono.</p></div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i), P=()=>performance.now();
+const cfg={mode:'a3',zone:'',adj:0};
+try{Object.assign(cfg,JSON.parse(localStorage.uvas||'{}'))}catch{}
+const save=()=>{try{localStorage.uvas=JSON.stringify(cfg)}catch{}};
+if(!cfg.v)cfg.zone='Europe/Madrid';
+if(!(cfg.v>1)){cfg.v=2;if(cfg.mode==='12')cfg.mode='a3'}
+const step=()=>cfg.mode==='12'?1:3; // segundos por uva
+const T=(es,en)=>cfg.lang==='en'?en:es, num=(x,d)=>x.toFixed(d).replace('.',T(',','.'));
+$('mode').value=cfg.mode;$('zone').value=cfg.zone;
+
+// --- Hora: off = hora real - performance.now()
+let off=Date.now()-P(), synced=false, busy=false, dev=Date.now()-P(), last=0;
+let said=()=>['',''];
+function tell(f){said=f;const [a,b]=f();$('sync').textContent=a;$('diff').textContent=b||''}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// La cabecera Date solo trae segundos enteros. Cada muestra acota el desfase y
+// las siguientes se envían justo en el cambio de segundo, como búsqueda binaria.
+async function sync(){
+  if(busy)return; busy=true; tell(()=>[T('Sincronizando…','Syncing…')]);
+  let lo=-Infinity,hi=Infinity,rtt=100,n=0,bad=0;
+  try{
+    for(let i=0;i<14;i++){
+      if(hi-lo<1500){
+        const mid=(lo+hi)/2, at=P()+rtt/2+mid;
+        await wait(1000-((at%1000)+1000)%1000);
+      }
+      const u=new URL(location.href);u.hash='';u.searchParams.set('hora',Date.now()+'-'+i);
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
+      const a=P();let r;
+      try{r=await fetch(u,{method:'HEAD',cache:'no-store',signal:ac.signal})}finally{clearTimeout(tm)}
+      const b=P(),d=Date.parse(r.headers.get('date'));
+      if(!d)throw Error('sin fecha');
+      if(b-a>800){if(++bad>4)throw Error('lenta');continue}
+      rtt=b-a;n++;lo=Math.max(lo,d-b);hi=Math.min(hi,d+1000-a);
+      if(hi-lo<30&&n>3)break;
+    }
+    if(n<4||lo-hi>200)throw Error('incoherente');
+    off=(lo+hi)/2;synced=true;last=P();
+    const err=Math.max(10,Math.abs(hi-lo)/2+5), dd=(Date.now()-P()-off)/1000;
+    tell(()=>[T('Sincronizada con el servidor. Margen: ±','Synced with the server. Margin: ±')+num(err/1000,2)+' s',
+      Math.abs(dd)<=Math.max(.1,err/1000)?T('El reloj de este dispositivo también va bien.','This device\'s own clock is right too.'):
+      T('El reloj de este dispositivo va ','This device\'s own clock is ')+num(Math.abs(dd),1)+' s '+(dd>0?T('adelantado','fast'):T('atrasado','slow'))+T('. Aquí ya está corregido.','. It is already corrected here.')]);
+  }catch(e){
+    if(!synced){off=Date.now()-P();tell(()=>[T('Usando el reloj de este dispositivo','Using this device\'s clock'),T('No se pudo consultar el servidor. Activa la hora automática en los ajustes del dispositivo y vuelve a sincronizar.','The server could not be reached. Turn on automatic time in this device\'s settings, then sync again.')])}
+    else tell(()=>[T('Se mantiene la última sincronización','Keeping the last sync')]);
+  }
+  dev=Date.now()-P();busy=false;
+}
+let shift=0; // ensayo
+const now=()=>P()+off+shift+cfg.adj*1000;
+
+// --- Medianoche en la zona elegida
+const home=Intl.DateTimeFormat().resolvedOptions().timeZone, zone=()=>cfg.zone||home;
+let fmt,target=0,year=0;
+const local=new Intl.DateTimeFormat('es-ES',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}), names=z=>({'Europe/Madrid':'Madrid ','Atlantic/Canary':T('Canarias ','Canaries '),'America/New_York':T('Nueva York ','New York ')})[z]||'';
+function parts(t){const o={};for(const p of fmt.formatToParts(t))o[p.type]=+p.value;return o}
+function newYear(y){const g=Date.UTC(y,0,1);let t=g;for(let i=0;i<3;i++){const p=parts(t);t+=g-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return t}
+function aim(){
+  fmt=new Intl.DateTimeFormat('en-US',{timeZone:zone(),hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+  const t=P()+off,y=parts(t).year,a=newYear(y);
+  // la fiesta sigue en pantalla durante la primera hora del año
+  if(t<a+36e5){year=y;target=a}else{year=y+1;target=newYear(y+1)}
+  events();aimText();
+}
+function aimText(){
+  $('zinfo').textContent=T('Cuenta atrás hasta el 1 de enero de '+year+', 00:00:00. En este dispositivo serán las ','Counting down to January 1, '+year+', 00:00:00. On this device that is ')+local.format(target)+'.';
+  $('zmad').className=cfg.zone==='Europe/Madrid'?'on':'';$('zloc').className=cfg.zone===''?'on':'';
+  $('zmad').setAttribute('aria-pressed',cfg.zone==='Europe/Madrid');$('zloc').setAttribute('aria-pressed',cfg.zone==='');
+  const a=60-12*step(),z=60-step();
+  $('modeinfo').textContent=cfg.mode==='sol'?T('Primero suenan los cuartos: ¡esos no se comen! La primera uva es a las 00:00:00 y luego una cada 3 segundos.','The quarter bells ring first: do not eat on those! The first grape is at 00:00:00, then one every 3 seconds.'):
+    T('Primero suenan los cuartos: ¡esos no se comen! La primera uva es a las 23:59:'+a+', la última a las 23:59:'+z+', y a las 00:00:00 empieza el año.','The quarter bells ring first: do not eat on those! The first grape is at 23:59:'+a+', the last at 23:59:'+z+', and the year starts at 00:00:00.');
+}
+
+// --- Campanadas
+let ev=[],ctx,master,done=new Set;
+function events(){
+  ev=[];
+  if(cfg.mode==='sol'){
+    [-20,-16,-12,-8].forEach(s=>ev.push([s*1000,660],[s*1000+700,520]));
+    for(let i=0;i<12;i++)ev.push([i*3000,196]);
+  }else{
+    const n=12*step();[16,12,8,4].forEach(q=>{const s=-n-q;ev.push([s*1000,660],[s*1000+700,520])});
+    for(let i=0;i<12;i++)ev.push([(i-12)*step()*1000,262]);ev.push([0,131],[0,196],[0,392])}
+  mute();
+}
+function mute(){done.clear();if(ctx){master.disconnect();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination)}}
+function bell(f,at){[[1,.5,2.6],[2,.32,1.9],[2.4,.2,1.4],[3,.14,1],[4.2,.08,.6]].forEach(([m,v,d])=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,at);
+  g.gain.exponentialRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+d);
+  o.connect(g).connect(master);o.start(at);o.stop(at+d+.05)})}
+function ring(t){if(!ctx||ctx.state!=='running')return;
+  const lat=Math.min(.4,ctx.outputLatency||ctx.baseLatency||0);
+  ev.forEach(([e,f],i)=>{const d=(target+e-t)/1000;if(d<.8&&d>-.05&&!done.has(i)){done.add(i);bell(f,Math.max(ctx.currentTime,ctx.currentTime+d-lat))}})}
+$('snd').onclick=async()=>{
+  if(ctx&&ctx.state==='running'){await ctx.suspend();$('snd').className='';label();return}
+  try{if(!ctx){ctx=new(window.AudioContext||webkitAudioContext);master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination)}
+  await ctx.resume();bell(262,ctx.currentTime+.05);$('snd').className='on';label()}catch{$('snd').textContent=T('Sin sonido aquí','No sound here')}
+};
+
+// --- Dibujos fijos
+const grape=n=>`<svg viewBox="0 0 80 96"><path d="M40 18Q40 6 50 2" stroke="#e0bccb" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="56" rx="34" ry="38" fill="#8fb13a"/><ellipse cx="36" cy="52" rx="29" ry="33" fill="#c3e06b"/><ellipse cx="25" cy="36" rx="7" ry="10" fill="#f3ffd0" transform="rotate(25 25 36)"/><text x="40" y="68">${n}</text></svg>`;
+$('uvas').innerHTML=Array.from({length:12},(_,i)=>grape(i+1)).join('');
+const G=[...$('uvas').children];
+let s='';for(let k=-7;k<9;k++)s+=`<path d="M${100+k*19} 20l-90 160M${100+k*19} 20l90 160M20 ${100+k*14}h160"/>`;
+$('facets').innerHTML='<g stroke="#a33d63" stroke-opacity=".45" stroke-width="1.6" fill="none">'+s+'</g>'+[[70,62,13],[128,84,8],[84,122,7],[116,140,5],[58,96,5]].map(([x,y,r])=>`<path fill="#fff" d="M${x} ${y-r}l${r*.25} ${r*.75}L${x+r} ${y}l${-r*.75} ${r*.25}L${x} ${y+r}l${-r*.25} ${-r*.75}L${x-r} ${y}l${r*.75} ${-r*.25}z"/>`).join('');
+{const hs=[150,90,120,70,132,96,160,84,112,140,76,124,100,150,88];let b='';hs.forEach((h,i)=>{const x=i*80;b+=`<path fill="${i%2?'#1a0513':'#24081a'}" d="M${x} 240V${240-h}h82v${h}z"/>`;for(let r=0;r<h/24-1;r++)for(let c=0;c<4;c++)if((i*7+r*5+c*3)%4<2)b+=`<path fill="#ffd9c2" opacity=".${3+(r+c)%5}" d="M${x+10+c*17} ${252-h+r*24}h9v12h-9z"/>`});$('city').innerHTML=b}
+
+// --- Fuegos
+const cv=$('fx'),cx=cv.getContext('2d');let sparks=[],nextFx=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ro=new ResizeObserver(()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight;box()});ro.observe($('stage'));
+let travel=0;function box(){travel=$('mast').clientHeight*.92-$('ball').clientHeight-$('mast').clientHeight*.04}
+let pf=0;
+function fire(on){
+  const t=P(),dt=Math.min(50,t-pf)/1000;pf=t;
+  if(!on&&!sparks.length)return;
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(on&&!calm&&t>nextFx){nextFx=t+450+Math.random()*500;const x=Math.random()*cv.width,y=cv.height*(.08+Math.random()*.45),c=['#c3e06b','#fff4ea','#ff9fb8','#ffd9c2'][Math.random()*4|0];
+    for(let i=0;i<46;i++){const a=i/46*6.283,v=70+Math.random()*150;sparks.push({x,y,u:Math.cos(a)*v,w:Math.sin(a)*v,l:1.5,c})}}
+  if(!on)sparks=[];
+  sparks=sparks.filter(p=>(p.l-=dt)>0);
+  for(const p of sparks){p.w+=70*dt;p.x+=p.u*dt;p.y+=p.w*dt;cx.globalAlpha=Math.min(1,p.l);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)}
+  cx.globalAlpha=1;
+}
+
+// --- Cada fotograma
+const two=n=>String(n).padStart(2,'0'), put=(e,v)=>{if(e.textContent!==v)e.textContent=v}, cls=(e,v)=>{if(e.className!==v)e.className=v};
+function draw(t){
+  const left=target-t, sec=Math.ceil(left/1000), sol=cfg.mode==='sol', w=step(), n=12*w;
+  const p=parts(t);put($('here'),cfg.zone&&zone()!==home?T('Aquí son las ','Time here: ')+local.format(t):'');put($('clock'),names(cfg.zone)+two(p.hour)+':'+two(p.minute)+':'+two(p.second));
+  // k = uva que toca (1-12), 0 antes, 13 después
+  const k=sol?(t<target?0:Math.min(13,Math.floor((t-target)/3000)+1)):(sec>n?0:sec<1?13:Math.floor((n-sec)/w)+1);
+  G.forEach((g,i)=>{const c=i+1<k?'eat':i+1===k?'now':'';if(g.getAttribute('class')!==c)g.setAttribute('class',c)});
+  const B=$('big');let m;
+  if(k>=13){cls(B,'txt');put(B,T('¡Feliz '+year+'!','Happy '+year+'!'));m=T('Las doce uvas, comidas','All twelve grapes eaten')}
+  else if(k===1){cls(B,'txt');put(B,T('¡YA!','NOW!'));m=T('¡Uva 1!','Grape 1!')}
+  else if(sol&&k>0){cls(B,'sec');put(B,String(k));m=T('¡Campanada! Uva '+k,'Bong! Grape '+k)}
+  else if(k>0){cls(B,'sec');put(B,String(sec));m=T('¡Uva '+k+'!','Grape '+k+'!')}
+  else if(sec<=(sol?6:n+2)){cls(B,'txt');put(B,T('¡Listos!','Get ready!'));m=T('Listos para las uvas','Ready for the grapes')}
+  else if(sec<=(sol?20:n+16)){cls(B,'txt');put(B,T('Los cuartos','Quarter bells'));m=T('¡Todavía no se comen!','Do not eat yet!')}
+  else if(sec<=60){cls(B,'sec');put(B,String(sec));m=sol&&sec>28?T('Prepara las uvas','Get your grapes'):T('La bola está bajando','The ball is dropping')}
+  else{cls(B,'');const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24;put(B,two(h)+':'+two(Math.floor(sec/60)%60)+':'+two(sec%60));
+    m=d?T(d===1?'Falta 1 día y':'Faltan '+d+' días y',d===1?'1 day and':d+' days and'):T('Faltan','Time left')}
+  put($('msg'),(shift?T('Ensayo. ','Rehearsal. '):'')+m);
+  const f=Math.min(1,Math.max(0,sol?(28000-left)/8000:1-left/60000));
+  $('ball').style.transform='translateY('+(f*travel).toFixed(1)+'px)';
+  ring(t);fire(k>=13||(sol&&k>0));
+  if(shift&&t>target+(sol?48000:12000))stop();
+}
+function stop(){shift=0;mute();$('reh').className='';label()}
+$('reh').onclick=()=>{if(shift)return stop();mute();shift=target-(cfg.mode==='sol'?32000:(12*step()+20)*1000)-(P()+off+cfg.adj*1000);$('reh').className='on';label();scrollTo(0,0)};
+$('mode').onchange=e=>{cfg.mode=e.target.value;save();stop();aim()};
+const setZone=z=>{cfg.zone=z;$('zone').value=z;save();stop();aim()};
+$('zone').onchange=e=>setZone(e.target.value);$('zmad').onclick=()=>setZone('Europe/Madrid');$('zloc').onclick=()=>setZone('');
+const adj=d=>{cfg.adj=Math.round(Math.min(5,Math.max(0,cfg.adj+d))*10)/10;$('adj').textContent=num(cfg.adj,1)+' s';save()};
+$('less').onclick=()=>adj(-.1);$('more').onclick=()=>adj(.1);adj(0);
+$('again').onclick=()=>sync().then(aim);
+let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
+$('full').onclick=async()=>{awake();try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent=T('Gira el teléfono','Turn your phone')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();check(true)}});
+document.addEventListener('pointerdown',awake,{once:true});
+// Si el dispositivo durmió, performance.now pudo pararse: se corrige y se resincroniza.
+function check(force){
+  const d=Date.now()-P(),jump=Math.abs(d-dev)>250;
+  if(jump){off+=d-dev;dev=d}
+  const quiet=Math.abs(target-(P()+off))<90000; // nunca mover el reloj en el momento clave
+  if(!shift&&(jump||(!quiet&&(force&&P()-last>30000||P()-last>300000))))sync().then(aim);
+}
+setInterval(check,5000);
+function label(){
+  const on=i=>$(i).className==='on', set=(i,es,en)=>$(i).textContent=T(es,en);
+  on('snd')?set('snd','Sonido activado','Sound on'):set('snd','Activar sonido','Turn on sound');
+  on('reh')?set('reh','Parar ensayo','Stop rehearsal'):set('reh','Ensayar','Rehearse');
+}
+function speak(){
+  document.documentElement.lang=T('es','en');document.title=T('Las doce uvas','The twelve grapes');
+  const set=(e,es,en)=>e.textContent=T(es,en);
+  set($('lang'),'English','Español');$('lang').lang=T('en','es');set($('zloc'),'Hora de aquí','Time here');set($('full'),'Ampliar','Full screen');label();
+  set($('t1'),'Hora exacta','Exact time');set($('again'),'Sincronizar otra vez','Sync again');set($('t2'),'Ritmo de las uvas','Grape pace');set($('t3'),'Medianoche de','Midnight in');
+  set($('t4'),'Compensar el retraso de la pantalla','Correct for screen delay');
+  set($('t5'),'Déjalo en 0 en el teléfono o con cable HDMI. Si envías la pantalla a la tele sin cable y la ves atrasada, súbelo hasta que coincida con el teléfono.','Leave it at 0 on a phone or with an HDMI cable. If you cast to a TV and it runs behind, raise it until the TV matches a phone.');
+  const M=$('mode').options,Z=$('zone').options;
+  set(M[0],'Una uva cada 3 segundos, antes de las 00:00','One grape every 3 seconds, before 00:00');set(M[1],'Una uva por segundo, antes de las 00:00','One grape per second, before 00:00');set(M[2],'Puerta del Sol: 12 campanadas desde las 00:00','Puerta del Sol: 12 bells from 00:00');
+  set(Z[0],'Hora de este dispositivo','This device\'s time');set(Z[1],'España (península y Baleares)','Spain (mainland and Balearics)');set(Z[2],'España (Canarias)','Spain (Canary Islands)');set(Z[3],'Nueva York y Florida (este)','New York and Florida (Eastern)');
+  $('less').ariaLabel=T('Menos adelanto','Less lead');$('more').ariaLabel=T('Más adelanto','More lead');$('uvas').ariaLabel=T('Doce uvas','Twelve grapes');
+  tell(said);adj(0);
+}
+$('lang').onclick=()=>{cfg.lang=T('en','es');save();speak();aimText()};
+speak();
+aim();box();
+const loop=()=>{draw(now());requestAnimationFrame(loop)};loop();
+sync().then(aim);
+}
+</script>
+</body>
+</html>
