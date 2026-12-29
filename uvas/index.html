@@ -7,6 +7,10 @@
 <meta property="og:title" content="Las doce uvas">
 <meta property="og:description" content="Cuenta atrás de Nochevieja con la hora exacta: cuartos, doce uvas y bola.">
 <meta name="description" content="Cuenta atrás de Nochevieja con la hora exacta: cuartos, doce uvas y bola.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Doce uvas">
 <meta name="theme-color" content="#2b0a20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;700&display=swap">
@@ -74,6 +78,7 @@ h1{font:700 clamp(20px,3.4vh,34px)/1.1 "Sofia Sans",sans-serif;margin:0}
 </style>
 <nav id="bar"><button id="snd">Activar sonido</button><button id="reh">Ensayar</button><button id="full">Ampliar</button></nav>
 <section id="set">
+  <div id="inst" hidden><b id="t6">Instalar en el teléfono</b><button id="ins" hidden>Instalar</button><p id="t7"></p></div>
   <div><b id="t1">Hora exacta</b><div id="sync" role="status">Sincronizando…</div><p id="diff"></p><button id="again" style="margin-top:10px">Sincronizar otra vez</button></div>
   <div><label id="t2" for="mode">Ritmo de las uvas</label><select id="mode"><option value="a3">Una uva cada 3 segundos, antes de las 00:00</option><option value="12">Una uva por segundo, antes de las 00:00</option><option value="sol">Puerta del Sol: 12 campanadas desde las 00:00</option></select><p id="modeinfo"></p></div>
   <div><label id="t3" for="zone">Medianoche de</label><select id="zone"><option value="">Hora de este dispositivo</option><option value="Europe/Madrid">España (península y Baleares)</option><option value="Atlantic/Canary">España (Canarias)</option><option value="America/New_York">Nueva York y Florida (este)</option></select><p id="zinfo"></p></div>
@@ -98,10 +103,21 @@ function tell(f){said=f;const [a,b]=f();$('sync').textContent=a;$('diff').textCo
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // La cabecera Date solo trae segundos enteros. Cada muestra acota el desfase y
 // las siguientes se envían justo en el cambio de segundo, como búsqueda binaria.
+const HOME='https://rnavarro0481.github.io/assetlinks-navarro/uvas/';
+// Abierta como archivo suelto no puede leer la hora de un servidor: se la pide a la página publicada.
+function remote(){return new Promise((ok,no)=>{
+  const f=document.createElement('iframe');f.hidden=true;f.src=HOME;
+  const end=(g,v)=>{clearTimeout(tm);removeEventListener('message',on);f.remove();g(v)};
+  const on=e=>{if(e.source===f.contentWindow&&e.origin===new URL(HOME).origin&&Number.isFinite(e.data?.uvas)&&Number.isFinite(e.data?.err))end(ok,e.data)};
+  const tm=setTimeout(()=>end(no,Error('sin respuesta')),30000);
+  addEventListener('message',on);document.body.append(f);
+})}
 async function sync(){
   if(busy)return; busy=true; tell(()=>[T('Sincronizando…','Syncing…')]);
   let lo=-Infinity,hi=Infinity,rtt=100,n=0,bad=0;
   try{
+    let err;
+    if(location.protocol==='file:'){const m=await remote();off=m.uvas+Date.now()-P();err=m.err}else{
     for(let i=0;i<14;i++){
       if(hi-lo<1500){
         const mid=(lo+hi)/2, at=P()+rtt/2+mid;
@@ -118,8 +134,10 @@ async function sync(){
       if(hi-lo<30&&n>3)break;
     }
     if(n<4||lo-hi>200)throw Error('incoherente');
-    off=(lo+hi)/2;synced=true;last=P();
-    const err=Math.max(10,Math.abs(hi-lo)/2+5), dd=(Date.now()-P()-off)/1000;
+    off=(lo+hi)/2;err=Math.max(10,Math.abs(hi-lo)/2+5);
+    if(parent!==self)parent.postMessage({uvas:off+P()-Date.now(),err},'*')}
+    synced=true;last=P();
+    const dd=(Date.now()-P()-off)/1000;
     tell(()=>[T('Sincronizada con el servidor. Margen: ±','Synced with the server. Margin: ±')+num(err/1000,2)+' s',
       Math.abs(dd)<=Math.max(.1,err/1000)?T('El reloj de este dispositivo también va bien.','This device\'s own clock is right too.'):
       T('El reloj de este dispositivo va ','This device\'s own clock is ')+num(Math.abs(dd),1)+' s '+(dd>0?T('adelantado','fast'):T('atrasado','slow'))+T('. Aquí ya está corregido.','. It is already corrected here.')]);
@@ -266,10 +284,21 @@ function speak(){
   set(M[0],'Una uva cada 3 segundos, antes de las 00:00','One grape every 3 seconds, before 00:00');set(M[1],'Una uva por segundo, antes de las 00:00','One grape per second, before 00:00');set(M[2],'Puerta del Sol: 12 campanadas desde las 00:00','Puerta del Sol: 12 bells from 00:00');
   set(Z[0],'Hora de este dispositivo','This device\'s time');set(Z[1],'España (península y Baleares)','Spain (mainland and Balearics)');set(Z[2],'España (Canarias)','Spain (Canary Islands)');set(Z[3],'Nueva York y Florida (este)','New York and Florida (Eastern)');
   $('less').ariaLabel=T('Menos adelanto','Less lead');$('more').ariaLabel=T('Más adelanto','More lead');$('uvas').ariaLabel=T('Doce uvas','Twelve grapes');
+  set($('t6'),'Instalar en el teléfono','Install on your phone');set($('ins'),'Instalar','Install');
+  set($('t7'),'Android: toca Instalar, o el menú ⋮ de Chrome y «Instalar aplicación». iPhone: en Safari, toca Compartir y «Añadir a pantalla de inicio».','Android: tap Install, or Chrome\'s ⋮ menu, then “Install app”. iPhone: in Safari, tap Share, then “Add to Home Screen”.');
   tell(said);adj(0);
 }
 $('lang').onclick=()=>{cfg.lang=T('en','es');save();speak();aimText()};
 speak();
+// Instalación (solo en la página publicada)
+let ask;const std=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+if(location.href.startsWith(HOME)&&parent===self){
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  $('inst').hidden=!!std;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ins').hidden=false});
+  addEventListener('appinstalled',()=>{$('inst').hidden=true});
+  $('ins').onclick=async()=>{ask?.prompt();await ask?.userChoice;ask=null;$('ins').hidden=true};
+}
 aim();box();
 const loop=()=>{draw(now());requestAnimationFrame(loop)};loop();
 sync().then(aim);
